@@ -1,85 +1,95 @@
-document.getElementById("btnEvaluar").addEventListener("click", function() {
-  const valor = parseFloat(document.getElementById("impedancia").value);
-  const resultadoDiv = document.getElementById("resultado");
-  const estrellasSpan = document.getElementById("estrellas");
-  const explicacionP = document.getElementById("explicacion");
+let grafico = null;
 
-  if (isNaN(valor) || valor <= 0) {
-    alert("Por favor ingrese un valor válido de impedancia.");
+document.getElementById("btnEvaluar").addEventListener("click", () => {
+  const valor = parseFloat(document.getElementById("impedancia").value);
+  const errorMsg = document.getElementById("errorMsg");
+
+  // Reset error
+  errorMsg.style.display = "none";
+  errorMsg.innerText = "";
+  document.getElementById("resultado").style.display = "none";
+
+  // Validaciones de rango
+  if (isNaN(valor) || valor <= 0 || valor > 250) {
+    errorMsg.style.display = "block";
+    errorMsg.innerText = "⚠️ Valor ingresado inválido. Debe estar entre 1 y 250 Ω.";
     return;
   }
 
-  let estrellas = 0;
-  let titulo = "";
-  let detalle = "";
+  let estrellas = 0, titulo = "", detalleItems = [];
+  let grasa=0, proteina=0, suero=0;
 
-  // Rangos de impedancia -> calidad + riesgos
   if (valor < 50) {
     estrellas = 1;
     titulo = "Muy baja calidad";
-    detalle = `
-      <p>⚠️ <b>Contraindicaciones:</b> La impedancia es muy baja, lo que indica posible adulteración con agua o leche en mal estado.</p>
-      <p>❌ <b>Riesgos para la salud:</b> Puede provocar malestares digestivos y favorecer el crecimiento bacteriano.</p>
-      <p>💡 <b>Sugerencia:</b> No consumir. Revisar cadena de frío y condiciones de almacenamiento.</p>
-    `;
+    detalleItems = [
+      { text: "La impedancia extremadamente baja refleja adulteración con agua o deterioro microbiológico.", class: "contra" },
+      { text: "El consumo puede provocar gastroenteritis y proliferación de bacterias (E. coli, Salmonella, Listeria).", class: "riesgo" },
+      { text: "No apta para consumo. Retirar del mercado y revisar cadena de frío y prácticas de ordeño.", class: "sugerencia" }
+    ];
+    grasa=1.8; proteina=2.4; suero=91;
   } else if (valor < 100) {
     estrellas = 2;
     titulo = "Calidad deficiente";
-    detalle = `
-      <p>⚠️ <b>Contraindicaciones:</b> Impedancia baja, leche con bajo nivel de sólidos totales y nutrientes.</p>
-      <p>❌ <b>Riesgos:</b> Mayor probabilidad de contaminación microbiana y pérdida de valor nutricional.</p>
-      <p>💡 <b>Sugerencia:</b> Usar solo para derivados lácteos tras pasteurización estricta.</p>
-    `;
+    detalleItems = [
+      { text: "Disminución de sólidos totales (grasas, proteínas, lactosa).", class: "contra" },
+      { text: "Mayor probabilidad de contaminación microbiana y pérdida de estabilidad fisicoquímica.", class: "riesgo" },
+      { text: "Usar solo tras pasteurización rigurosa. Adecuada para derivados de bajo riesgo.", class: "sugerencia" }
+    ];
+    grasa=2.5; proteina=2.8; suero=88;
   } else if (valor < 150) {
     estrellas = 3;
     titulo = "Calidad media";
-    detalle = `
-      <p>ℹ️ <b>Características:</b> Apta para consumo, pero no garantiza el máximo aporte nutricional.</p>
-      <p>❌ <b>Riesgos:</b> Si no se refrigera correctamente, puede deteriorarse más rápido.</p>
-      <p>💡 <b>Sugerencia:</b> Consumir pronto y preferir para uso doméstico.</p>
-    `;
+    detalleItems = [
+      { text: "Apta para consumo, aunque no en condiciones óptimas. Proteínas y grasas moderadas.", class: "contra" },
+      { text: "Si se rompe la cadena de frío, se deteriora rápidamente y puede proliferar bacterias.", class: "riesgo" },
+      { text: "Consumir en corto plazo. Adecuada para uso doméstico, no recomendada para lactantes o inmunodeprimidos.", class: "sugerencia" }
+    ];
+    grasa=3.2; proteina=3.1; suero=86;
   } else if (valor < 200) {
     estrellas = 4;
     titulo = "Buena calidad";
-    detalle = `
-      <p>✅ <b>Características:</b> Buena composición nutricional y dentro de los parámetros recomendados.</p>
-      <p>⚠️ <b>Precaución:</b> Mantener refrigeración constante para evitar alteraciones.</p>
-      <p>💡 <b>Sugerencia:</b> Recomendada para consumo directo y derivados de buena calidad.</p>
-    `;
+    detalleItems = [
+      { text: "Buena composición nutricional y parámetros recomendados de frescura.", class: "contra" },
+      { text: "Altamente perecedera: requiere refrigeración constante.", class: "riesgo" },
+      { text: "Recomendada para consumo directo y derivados como quesos y yogures.", class: "sugerencia" }
+    ];
+    grasa=3.9; proteina=3.3; suero=85;
   } else {
     estrellas = 5;
     titulo = "Excelente calidad";
-    detalle = `
-      <p>🌟 <b>Características:</b> Leche óptima, con excelentes parámetros de frescura y calidad nutricional.</p>
-      <p>👍 <b>Riesgo:</b> Muy bajo riesgo sanitario si se mantiene la cadena de frío.</p>
-      <p>💡 <b>Sugerencia:</b> Producto altamente recomendable para todo tipo de consumo.</p>
-    `;
+    detalleItems = [
+      { text: "Óptimos niveles de sólidos totales y equilibrio nutricional sobresaliente.", class: "contra" },
+      { text: "Riesgos mínimos si se mantiene cadena de frío y buenas prácticas de almacenamiento.", class: "riesgo" },
+      { text: "Altamente recomendable para todo tipo de consumo y derivados premium.", class: "sugerencia" }
+    ];
+    grasa=4.6; proteina=3.5; suero=83;
   }
 
-  // Mostrar estrellas
-  estrellasSpan.innerHTML = "★".repeat(estrellas) + "☆".repeat(5 - estrellas);
+  // Mostrar resultados
+  document.getElementById("resultado").style.display = "block";
+  document.getElementById("estrellas").innerText = "★".repeat(estrellas) + "☆".repeat(5 - estrellas);
+  document.getElementById("titulo").innerText = titulo;
 
-  // Mostrar card bonita con Bootstrap
-  explicacionP.innerHTML = `
-    <div class="card shadow mt-3">
-      <div class="card-body">
-        <h5 class="card-title text-primary">${titulo}</h5>
-        <div class="card-text">${detalle}</div>
-      </div>
-    </div>
-  `;
+  // Renderizar detalles como lista
+  const detalleContainer = document.getElementById("detalle");
+  detalleContainer.innerHTML = "";
+  detalleItems.forEach(item => {
+    const li = document.createElement("li");
+    li.classList.add(item.class);
+    li.innerText = item.text;
+    detalleContainer.appendChild(li);
+  });
 
-  resultadoDiv.style.display = "block";
+  // Actualizar tabla
+  document.getElementById("grasa").innerText = grasa.toFixed(1);
+  document.getElementById("proteina").innerText = proteina.toFixed(1);
+  document.getElementById("suero").innerText = suero.toFixed(1);
 
-  // -------------------------
-  // Gráfico con Chart.js mejorado (todas las columnas + destaque)
-  // -------------------------
+  // Gráfico
   const ctx = document.getElementById("grafico").getContext("2d");
-  if (window.miGrafico) {
-    window.miGrafico.destroy();
-  }
+  if (grafico) grafico.destroy();
 
-  // Etiquetas de calidad
   const etiquetas = [
     "Muy baja (<50)",
     "Deficiente (50-99)",
@@ -87,56 +97,41 @@ document.getElementById("btnEvaluar").addEventListener("click", function() {
     "Buena (150-199)",
     "Excelente (200+)"
   ];
-
-  // Valores representativos de cada rango
   const valoresReferencia = [25, 75, 125, 175, 225];
+  let indice = valor < 50 ? 0 : valor < 100 ? 1 : valor < 150 ? 2 : valor < 200 ? 3 : 4;
 
-  // Identificar índice según valor ingresado
-  let indice = 0;
-  if (valor < 50) indice = 0;
-  else if (valor < 100) indice = 1;
-  else if (valor < 150) indice = 2;
-  else if (valor < 200) indice = 3;
-  else indice = 4;
-
-  // Colores suaves
   const colores = ["#f8d7da", "#ffe5b4", "#fff3cd", "#cfe2ff", "#d1e7dd"];
   const bordes = colores.map((c, i) => i === indice ? "#000" : c);
+  const grosor = colores.map((_, i) => i === indice ? 4 : 1);
 
-  window.miGrafico = new Chart(ctx, {
+  grafico = new Chart(ctx, {
     type: "bar",
     data: {
       labels: etiquetas,
-      datasets: [
-        {
-          label: "Referencia de calidad (Ω)",
-          data: valoresReferencia,
-          backgroundColor: colores,
-          borderColor: bordes,
-          borderWidth: colores.map((_, i) => i === indice ? 3 : 1) // más grueso en la seleccionada
-        }
-      ]
+      datasets: [{
+        label: "Referencia (Ω)",
+        data: valoresReferencia,
+        backgroundColor: colores,
+        borderColor: bordes,
+        borderWidth: grosor
+      }]
     },
     options: {
       responsive: true,
+      maintainAspectRatio: false,
       plugins: {
         legend: { display: false },
         tooltip: {
           callbacks: {
-            label: function(context) {
-              if (context.dataIndex === indice) {
-                return "Su muestra: " + valor + " Ω";
-              }
-              return "Referencia: " + context.formattedValue + " Ω";
-            }
+            label: (context) =>
+              context.dataIndex === indice
+                ? `Su muestra: ${valor} Ω`
+                : `Referencia: ${context.formattedValue} Ω`
           }
         }
       },
       scales: {
-        y: {
-          beginAtZero: true,
-          title: { display: true, text: "Impedancia (Ω)" }
-        }
+        y: { beginAtZero: true, title: { display: true, text: "Impedancia (Ω)" } }
       }
     }
   });

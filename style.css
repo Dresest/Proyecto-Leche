@@ -1,8 +1,71 @@
+/* Fondo general */
 body {
+  background: rgba(250, 244, 233, 1); /* Beige claro */
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
+/* Colores principales */
+.text-morado {
+  color: #9c27b0; /* Morado */
+}
+.border-morado {
+  border: 1px solid #9c27b0;
+}
+.bg-morado {
+  background: #9c27b0 !important;
+}
+
+/* Estrellas */
 #estrellas {
   font-size: 2rem;
-  color: gold;
+  color: #FFD700; /* Dorado */
+}
+
+/* Botón evaluar */
+#btnEvaluar {
+  background-color: #43a047; /* Verde esmeralda */
+  border: none;
+  font-weight: bold;
+  transition: background-color 0.3s ease;
+}
+#btnEvaluar:hover {
+  background-color: #2e7d32; /* Verde más oscuro */
+}
+
+/* Cards */
+.card {
+  border-radius: 12px;
+  overflow: hidden;
+}
+.card-header h5, .card-header h3 {
+  margin: 0;
+  font-weight: bold;
+}
+
+/* Tabla morada */
+.tabla-morada {
+  border: 1px solid #9c27b0;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.tabla-morada th {
+  background: #9c27b0;   /* Morado */
+  color: #fff;
+  font-weight: bold;
+}
+.tabla-morada td {
+  background: #f3e5f5;   /* Rosado claro */
+  color: #333;
+  font-weight: 500;
+}
+
+/* Contenedor gráfico */
+.grafico-container {
+  width: 100%;
+  max-width: 500px;
+  height: 320px;
+  margin: 20px auto;
+  padding: 10px;
+  background: #fff;
+  border-radius: 12px;
 }
